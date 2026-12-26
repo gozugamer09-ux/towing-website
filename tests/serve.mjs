@@ -23,7 +23,7 @@ export function serve(root, port = 0) {
       res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' });
       fs.createReadStream(file).pipe(res);
     });
-    server.listen(port, () => resolve({ server, url: `http://localhost:${server.address().port}` }));
+    server.listen(port, 'localhost', () => resolve({ server, url: `http://localhost:${server.address().port}` }));
   });
 }
 

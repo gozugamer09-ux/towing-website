@@ -36,10 +36,10 @@ None of these is sent to website visitors. All free and open source.
 | Service | Purpose | Cost | Status |
 |---|---|---|---|
 | GitHub repository `gozugamer09-ux/towing-website` | Version history, backups, source for deploys | Free | Created by Yordan. The site is on `main` (merged 2026-10-21); every push to `main` publishes the live site |
-| Cloudflare Workers (static files only), built by Workers Builds | Hosting, HTTPS, global CDN, rollback to any of the last 100 versions | Free plan: requests for static files are free and unlimited; 3,000 build minutes a month (a build takes about 2 minutes) | Live since 2026-10-29 at alejostowingfl.com (and towing-website.gozugamer09.workers.dev), in Yordan's Cloudflare account. `wrangler.jsonc` sets what is uploaded and the 404 pages; cache and security headers are in `public/_headers`, and `public/_redirects` sends the old site's `/home` address to the home page |
+| Cloudflare Workers (static files, plus `worker/index.js` for `/api/request`), built by Workers Builds | Hosting, HTTPS, global CDN, rollback to any of the last 100 versions | Free plan: requests for static files are free and unlimited; 3,000 build minutes a month (a build takes about 2 minutes) | Live since 2026-10-29 at alejostowingfl.com (and towing-website.gozugamer09.workers.dev), in Yordan's Cloudflare account. `wrangler.jsonc` sets what is uploaded and the 404 pages; cache and security headers are in `public/_headers`, and `public/_redirects` sends the old site's `/home` address to the home page |
 | Domain name alejostowingfl.com | The site's address | About $10.50 per year (Cloudflare charges the registry's price, no markup) | Bought by Yordan in their own Cloudflare account on 2026-10-29 (renews 2027-10-29) and attached to the site the same day, with www.alejostowingfl.com. alejostowing.com stays with the old web company |
 | Request form | Opens a text to (239) 888-7001 on the customer's own phone, with every detail and an optional GPS map link | Free, no service | Built and tested in a browser; still needs one real test from a phone |
-| Email copy of each request (optional) | Backup copy to alejostowing85@gmail.com | Free tiers exist (e.g. Web3Forms) | Not set up. Only if Yordan wants it |
+| Email copy of each request | Reaches Yordan even when the customer never presses Send in Messages | Free: Cloudflare's own email, to one verified address; the free plan answers 100,000 form posts a day | Built (`worker/index.js`). Works once Email Routing is on, the address is verified and the secret `REQUEST_EMAIL` is set |
 | Cloudflare Web Analytics | Visitor counts without cookies or a consent banner | Free | Not set up; comes with the Cloudflare account |
 | Google Business Profile, Search Console | Google rating and review count for the site; search visibility | Free | Need Yordan's profile link (and the domain, for Search Console) |
 | Service-area map | Florida map with routes | Free | Done, built into the page; no Google Maps account or API key needed |
@@ -57,7 +57,7 @@ Connectors that failed to connect in this environment (Figma, Canva, Notion, Sla
 
 ## 5. Running the site long term
 
-- **Hosting:** static files on Cloudflare (a Worker that serves files only). No server, database or AI session to keep alive; the site stays up on its own.
+- **Hosting:** static files on Cloudflare, plus one small function for the email copy of a request. No database or AI session to keep alive; the site stays up on its own.
 - **Yearly:** domain renewal (set to auto-renew).
 - **Optional, later:** a scheduled check that runs the test suite against the live site and reports problems, and the Friday connection described in `docs/AGENT-WORKFLOW.md`.
 

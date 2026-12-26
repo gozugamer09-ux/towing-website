@@ -1,6 +1,6 @@
 // How Cloudflare serves the site. On every push to main, Cloudflare's build runs `npm run build`
-// and then `npx wrangler deploy`, which uploads the dist/ folder exactly as built: plain files,
-// no server code, no databases. Without this file, Cloudflare would rebuild the site its own way
+// and then `npx wrangler deploy`, which uploads the dist/ folder exactly as built: plain files, no
+// databases, and one small piece of server code (worker/index.js) that only answers /api/request. Without this file, Cloudflare would rebuild the site its own way
 // on every deploy (adding a server adapter, a KV store and an image service it doesn't need).
 // Test locally with `npm run serve`, which answers like Cloudflare does (404 pages, redirects, headers).
 {
@@ -8,14 +8,23 @@
   // Must match the Worker's name in the Cloudflare dashboard.
   "name": "towing-website",
   "compatibility_date": "2026-10-23",
+  "main": "worker/index.js",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
+    // Pages and files never wait for the server code; only the form's copy goes through it.
+    "run_worker_first": ["/api/*"],
     // A missing address gets the closest 404.html with a 404 status:
     // es/404.html (Spanish) under /es/, 404.html (English) everywhere else.
     "not_found_handling": "404-page",
     // Folder pages answer with a trailing slash (/services/towing/), like Astro's trailingSlash: 'always'.
     "html_handling": "auto-trailing-slash"
   },
+  // The email copy of each request. On the free plan it can only reach addresses verified in this
+  // Cloudflare account, and the code sends to one: the secret REQUEST_EMAIL, set in the dashboard.
+  "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["requests@alejostowingfl.com"] }],
+  // At most 5 copies a minute from one internet address.
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }],
   // alejostowingfl.com and www.alejostowingfl.com are attached as Custom Domains in the Cloudflare
   // dashboard (Worker > Settings > Domains & Routes). Deploys leave them alone because this file lists
   // no "routes"; if routes are ever added here, list both addresses.
@@ -24,6 +33,6 @@
   "workers_dev": true,
   "preview_urls": true,
   // Cloudflare builds every other branch with `npx wrangler preview`, which needs this block (it may be
-  // empty). Previews get their own link and use nothing extra.
+  // empty). Previews get their own link and use nothing extra, so they send no copies.
   "previews": {}
 }

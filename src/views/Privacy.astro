@@ -9,14 +9,15 @@ const t = UI[lang];
 const COPY = {
   en: {
     title: 'Privacy', description: 'How the {name} website handles your information.',
-    lede: "Short version: this website doesn't collect or store your personal information.",
-    updated: 'Last updated October 15, 2026.',
+    lede: "Short version: we only use what you send us to help with your tow. This website doesn't keep it, and we don't sell it.",
+    updated: 'Last updated December 25, 2026.',
     sections: [
       ['The request form', [
-        'When you use "Text my request", the website writes a text message on your own device and opens your messaging app. Nothing is sent until you press Send yourself, and the message goes straight from your phone to ours at {phone}. The website does not save or transmit what you type.',
-        'If you tap "Use my location", your browser asks for permission first. Your location is only added to the text message so we can find you. It isn\'t stored by the website.',
+        'When you use "Text my request", the website writes a text message on your own device and opens your messaging app. The text goes from your phone to ours at {phone} once you press Send yourself.',
+        'At the same moment, the website sends us one copy of the form by email, so your request reaches us even if the text doesn\'t. Cloudflare, the company that runs our website, delivers that email. The website itself doesn\'t save what you type.',
+        'If you tap "Use my location", your browser asks for permission first. Your location is only added to the text message and that copy so we can find you.',
       ]],
-      ['How we use your details', ["When you call, text or email us, we use your name, number, location and vehicle details only to help with your request. We don't sell your information."]],
+      ['How we use your details', ["When you call, text, email us or use the form, we use your name, number, location and vehicle details only to help with your request. We don't sell your information."]],
       ['Cookies and tracking', [
         "This website doesn't use advertising cookies or trackers.",
         'If you switch between English and Spanish, your browser remembers the choice so the site opens in that language next time. It stays on your device and is never sent to us.',
@@ -26,14 +27,15 @@ const COPY = {
   },
   es: {
     title: 'Privacidad', description: 'Cómo maneja su información la página web de {name}.',
-    lede: 'En resumen: esta página web no recopila ni guarda su información personal.',
-    updated: 'Última actualización: 15 de octubre de 2026.',
+    lede: 'En resumen: solo usamos lo que nos manda para ayudarle con su grúa. Esta página web no lo guarda y no lo vendemos.',
+    updated: 'Última actualización: 25 de diciembre de 2026.',
     sections: [
       ['El formulario de solicitud', [
-        'Cuando usa "Enviar por texto", la página escribe un mensaje de texto en su propio teléfono y abre su aplicación de mensajes. No se envía nada hasta que usted mismo presiona Enviar, y el mensaje va directo de su teléfono al nuestro, al {phone}. La página no guarda ni transmite lo que usted escribe.',
-        'Si toca "Usar mi ubicación", su navegador le pide permiso primero. Su ubicación solo se agrega al mensaje de texto para que podamos encontrarlo. La página no la guarda.',
+        'Cuando usa "Enviar por texto", la página escribe un mensaje de texto en su propio teléfono y abre su aplicación de mensajes. El texto va de su teléfono al nuestro, al {phone}, cuando usted mismo presiona Enviar.',
+        'En ese mismo momento, la página nos manda una copia del formulario por correo electrónico, para que su solicitud nos llegue aunque el texto no salga. Cloudflare, la empresa que aloja nuestra página, entrega ese correo. La página no guarda lo que usted escribe.',
+        'Si toca "Usar mi ubicación", su navegador le pide permiso primero. Su ubicación solo se agrega al mensaje de texto y a esa copia para que podamos encontrarlo.',
       ]],
-      ['Cómo usamos sus datos', ['Cuando nos llama, nos escribe o nos manda un correo, usamos su nombre, número, ubicación y datos del vehículo solo para atender su solicitud. No vendemos su información.']],
+      ['Cómo usamos sus datos', ['Cuando nos llama, nos escribe, nos manda un correo o usa el formulario, usamos su nombre, número, ubicación y datos del vehículo solo para atender su solicitud. No vendemos su información.']],
       ['Cookies y rastreo', [
         'Esta página no usa cookies de publicidad ni rastreadores.',
         'Si cambia entre español e inglés, su navegador recuerda la elección para que la página abra en ese idioma la próxima vez. Se queda en su dispositivo y nunca se nos envía.',

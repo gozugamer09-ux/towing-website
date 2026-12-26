@@ -1,7 +1,9 @@
 ---
 // Tow request form. Submitting opens the customer's own Messages app with a text to the
 // company phone, fully written out (plus a Google Maps link if they share GPS location).
-// Nothing is stored or sent by the website itself. The text is written in the page's language.
+// The website also sends the company one copy by email (worker/index.js), so a request isn't lost when
+// the customer never presses Send. The text never waits for that copy. Nothing is stored.
+// The text is written in the page's language.
 import Icon from './Icon.astro';
 import { biz, tel } from '../lib/site';
 import { issuesFor, otherIssuesFor } from '../lib/issues';
@@ -21,7 +23,7 @@ const COPY = {
     vehicle: 'Vehicle', vehiclePlaceholder: 'e.g. 2016 Honda Civic',
     dest: 'Where should it go?', destPlaceholder: 'Home, a shop, or not sure',
     notes: 'Anything else?', notesPlaceholder: 'Keys with you? Does it roll? Anyone waiting with it?',
-    submit: 'Text my request', submitHint: 'Opens your Messages app, addressed to {phone}. We only use your number to help with this request.',
+    submit: 'Text my request', submitHint: 'Opens your Messages app, addressed to {phone}, and sends us a copy by email. We only use your details to help with this request.',
     doneTitle: 'Almost done: press Send',
     doneText: 'Your Messages app should be open with your request written out to {phone}. Press <b>Send</b> and we\'ll reply right away.',
     to: 'To:', again: 'Open Messages again', copy: 'Copy text',
@@ -57,7 +59,7 @@ const COPY = {
     vehicle: 'Vehículo', vehiclePlaceholder: 'Ej.: Honda Civic 2016',
     dest: '¿A dónde lo llevamos?', destPlaceholder: 'Su casa, un taller o no sabe',
     notes: '¿Algo más?', notesPlaceholder: '¿Tiene las llaves? ¿El carro rueda? ¿Hay alguien esperando con él?',
-    submit: 'Enviar por texto', submitHint: 'Abre su aplicación de mensajes, dirigida al {phone}. Solo usamos su número para atender esta solicitud.',
+    submit: 'Enviar por texto', submitHint: 'Abre su aplicación de mensajes, dirigida al {phone}, y nos manda una copia por correo. Solo usamos sus datos para atender esta solicitud.',
     doneTitle: 'Casi listo: presione Enviar',
     doneText: 'Su aplicación de mensajes debería estar abierta con su solicitud escrita para el {phone}. Presione <b>Enviar</b> y le respondemos enseguida.',
     to: 'Para:', again: 'Abrir Mensajes otra vez', copy: 'Copiar texto',
@@ -138,6 +140,7 @@ const H = `h${headingLevel}`;
           <textarea class="input" id="rf-notes" name="notes" placeholder={c.notesPlaceholder}></textarea>
         </div>
       </div>
+      <input name="website" type="hidden" value="" />{/* Only robots fill this in; those copies are not sent. */}
       <div class="form-foot">
         <button class="btn btn-call btn-lg" type="submit" id="rf-submit"><Icon name="msg" />{c.submit}</button>
         <p class="hint" set:html={fill(c.submitHint, vars)} />
@@ -264,6 +267,17 @@ const H = `h${headingLevel}`;
       return lines.join('\n');
     }
 
+    // A copy for the company, sent on its own: whatever happens to it, the text goes ahead.
+    let copied = '';
+    function sendCopy() {
+      const f = form.elements;
+      const body = JSON.stringify({ gps, lang: document.documentElement.lang,
+        ...Object.fromEntries(['issue', 'location', 'name', 'phone', 'vehicle', 'destination', 'notes', 'website'].map((n) => [n, f[n].value])) });
+      if (body === copied) return;
+      copied = body;
+      fetch('/api/request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => {});
+    }
+
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const errs = Object.keys(rules).map((n) => ({ id: form.elements[n].id, m: check(form.elements[n]) })).filter((x) => x.m);
@@ -274,6 +288,7 @@ const H = `h${headingLevel}`;
         return;
       }
       summary.hidden = true;
+      sendCopy();
       const body = buildMessage();
       const smsHref = `sms:${SMS}?&body=${encodeURIComponent(body)}`;
       $('rf-msg').textContent = body;
